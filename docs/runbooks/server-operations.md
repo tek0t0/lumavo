@@ -112,11 +112,19 @@ The admin console is not public. Open an SSH tunnel from the laptop and keep it 
 ssh -L 8081:127.0.0.1:8081 ubuntu@<IPv4>
 ```
 
-1. Browser: `http://localhost:8081/admin`, log in with the bootstrap admin from `keycloak-bootstrap.env`.
-2. Realm `master` → Users → Add user: your own admin name (not `admin`), email verified on → Create → Credentials → Set password (long random, from Bitwarden's generator; Temporary off) → Role mapping → Assign role → filter "realm roles" → `admin`.
-3. Log out, log in as the new admin. Users → the new admin → Required user actions → **Configure OTP**, or set it up at once: top right → Manage account → Account security → Signing in → Set up authenticator application. Save its recovery codes in Bitwarden.
-4. Users → `bootstrap-admin` → Delete.
-5. On the server: `sudo rm /opt/lumavo/keycloak-bootstrap.env` (Keycloak needs it only for its very first start). Remove it from the Bitwarden item too.
+1. First point the `master` realm at the tunnel address. The console loads a cookie-check page from the `master` realm's public address, and Caddy blocks `/realms/master` on `auth.` (decision 6c), so without this the console stops with "Timeout when waiting for 3rd party check iframe message". On the server (the tool asks for the bootstrap admin's password):
+
+   ```bash
+   lumavo exec keycloak /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user bootstrap-admin
+   lumavo exec keycloak /opt/keycloak/bin/kcadm.sh update realms/master -s 'attributes.frontendUrl=http://localhost:8081'
+   ```
+
+   A following `kcadm.sh get` answers 401 until you log the tool in again: its token was issued under the old address. Only `master` changes; the `signage` realm keeps `https://auth.lumavo.app`.
+2. Browser: `http://localhost:8081/admin`, log in with the bootstrap admin from `keycloak-bootstrap.env`.
+3. Realm `master` → Users → Add user: your own admin name (not `admin`), email verified on → Create → Credentials → Set password (long random, from Bitwarden's generator; Temporary off) → Role mapping → Assign role → filter "realm roles" → `admin`.
+4. Log out, log in as the new admin. Users → the new admin → Required user actions → **Configure OTP**, or set it up at once: top right → Manage account → Account security → Signing in → Set up authenticator application. Save its recovery codes in Bitwarden.
+5. Users → `bootstrap-admin` → Delete.
+6. On the server: `sudo rm /opt/lumavo/keycloak-bootstrap.env` (Keycloak needs it only for its very first start). Remove it from the Bitwarden item too.
 
 ### 9. Your app account (decision 12b) and the M0 check
 

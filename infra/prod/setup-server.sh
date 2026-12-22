@@ -104,8 +104,9 @@ install -o root -g root -m 0755 "$SCRIPT_DIR/deploy.sh" /usr/local/bin/lumavo-de
 write_if_changed /usr/local/bin/lumavo <<'EOF' || true
 #!/bin/sh
 # docker compose for the Lumavo stack in /opt/lumavo, e.g.: lumavo ps | lumavo logs -f api | lumavo restart api
-cd /opt/lumavo || exit 1
+# Switch user first: /opt/lumavo is readable by deploy only (mode 750).
 [ "$(id -un)" = deploy ] || exec sudo -u deploy /usr/local/bin/lumavo "$@"
+cd /opt/lumavo || exit 1
 exec docker compose --env-file .env --env-file .release "$@"
 EOF
 chmod 0755 /usr/local/bin/lumavo

@@ -396,7 +396,7 @@ Detailed UI/UX (layouts, screens, components, visual style) will be described in
 ## Open Questions
 
 - Product name
-- Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
+- Hosting provider: decided in F-10 (OVHcloud VPS-1, 8 GB); see `docs/features/F-10-demo-deployment.md`
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity (consult an accountant before charging)
 - Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (spike F-01 in M0)
