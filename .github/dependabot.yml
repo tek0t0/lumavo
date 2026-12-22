@@ -9,6 +9,10 @@ updates:
       - /infra/keycloak
     schedule:
       interval: weekly
+    ignore:
+      # Java moves from LTS to LTS on purpose (CI tests with java.version from pom.xml); no non-LTS majors.
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-images:
         patterns: ["*"]
@@ -20,6 +24,10 @@ updates:
       - /infra/prod
     schedule:
       interval: weekly
+    ignore:
+      # A PostgreSQL major upgrade needs a dump and restore of the data (F-10 decision 5): done by hand.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
     groups:
       compose-images:
         patterns: ["*"]
