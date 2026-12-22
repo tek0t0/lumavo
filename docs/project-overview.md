@@ -2,7 +2,7 @@
 
 > A cloud-hosted platform for managing what plays on many screens, from one place.
 >
-> **Working name:** Lumavo (demo at `lumavo.app`; chosen in F-10, final brand still open). **Status:** early development, milestone M0 (walking skeleton). Local environment, CI, the API foundation with Keycloak login and organization provisioning, and the admin UI shell are built; the demo deployment (F-10) is next. Current progress: [docs/features/README.md](features/README.md).
+> **Working name:** Lumavo (demo at `lumavo.app`; chosen in F-10, final brand still open). **Status:** early development, milestone M0 (walking skeleton). Local environment, CI, the API foundation with Keycloak login and organization provisioning, the admin UI shell and the demo deployment are built: the demo runs at https://admin.lumavo.app (F-10), and every merge to `main` deploys to it. Current progress: [docs/features/README.md](features/README.md).
 
 **Legend:** items marked **Decided** come from the design discussions. Items marked **Proposed** are sensible production defaults that still need your confirmation. Items marked **Open** are listed again in [Open Questions](#-open-questions).
 
@@ -608,7 +608,7 @@ flowchart LR
 | **API contract**    | OpenAPI (hand-written)                                    | Generates TypeScript types; verified against the backend in CI   |
 | **Build**           | Maven                                                     |                                                                  |
 | **Testing**         | JUnit 5, Mockito, spring-security-test, Testcontainers    | PostgreSQL, SeaweedFS, a few tests with Keycloak                 |
-| **Infrastructure**  | Docker Compose, GitHub, GitHub Actions (CI)               | One VPS with Docker Compose (4 GB RAM minimum, 8 GB comfortable); provider is **Open** |
+| **Infrastructure**  | Docker Compose, GitHub, GitHub Actions (CI)               | One VPS with Docker Compose: OVHcloud VPS-1 (8 GB, Ubuntu 26.04, decided in F-10); images on ghcr.io, deployed over SSH by the Deploy workflow on every merge to `main` |
 | **Reverse proxy**   | Caddy                                                     | Automatic HTTPS; routes to API, admin UI, player and Keycloak    |
 | **Messaging**       | REST first                                                | WebSocket later as notification only; RabbitMQ only for a justified async use case |
 
@@ -631,7 +631,7 @@ flowchart LR
 ### Verify Before Relying On
 
 - Cloudflare R2 free tier and limits (about 10 GB, 1M Class A, 10M Class B operations per month; shared, not per customer).
-- Hosting prices for a 4-8 GB VPS. Keycloak needs about 1.25 GB base memory (Keycloak sizing guide); measure it on the demo server in week 1.
+- Keycloak memory, measured on the demo server (F-10, Dec 2026): about 680 MiB idle in the optimized image (container limit 1.5 GiB), below the ~1.25 GB of the sizing guide; recheck under load.
 
 Verified (see `docs/Roadmap/Tech stack review.md`): Keycloak Organizations is fully supported since Keycloak 26. The tenant is still resolved through our own `membership` table (`sub` claim → membership → organization), because the backend provisions organizations itself; revisit when invitations arrive.
 
@@ -896,7 +896,6 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 ## ❓ Open Questions
 
 - Final product name (working name Lumavo since F-10; brand checks in `docs/features/F-10-demo-deployment.md`)
-- Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity
 - Autostart of the player after a power cut on Android TV (F-01 found none in the tested browsers); must be solved before the customer pilot

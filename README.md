@@ -1,10 +1,17 @@
 # Lumavo
 
 [![CI](https://github.com/tek0t0/lumavo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tek0t0/lumavo/actions/workflows/ci.yml)
+[![Deploy](https://github.com/tek0t0/lumavo/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/tek0t0/lumavo/actions/workflows/deploy.yml)
 
 Lumavo is a digital signage CMS: a cloud-hosted, multi-tenant platform for managing what plays on many screens from one place: upload media, build playlists with start and end dates, and assign them to screens running a lightweight browser player.
 
 Status: early development. See [docs/project-overview.md](docs/project-overview.md) for the full design and [docs/adr/](docs/adr/README.md) for the architecture decisions.
+
+## Live demo
+
+**https://admin.lumavo.app**: every merge to `main` is deployed there automatically. Self-registration is off until the public launch, so access is personal: demo accounts are created on request (open an issue or contact the maintainer). Each account gets its own organization, the same experience a real customer has.
+
+How the demo server is built and run: [docs/runbooks/server-operations.md](docs/runbooks/server-operations.md).
 
 ## Repository layout
 
@@ -14,7 +21,7 @@ Status: early development. See [docs/project-overview.md](docs/project-overview.
 | `admin-ui/`  | React + TypeScript admin app (Vite, Tailwind, shadcn/ui) |
 | `player-ui/` | Lightweight React + TypeScript player (planned)  |
 | `contracts/` | Hand-written OpenAPI 3.0.3 contract, source of truth for the API |
-| `infra/`     | Docker Compose for local services (PostgreSQL, SeaweedFS, Keycloak, Mailpit) |
+| `infra/`     | Docker Compose for local services (PostgreSQL, SeaweedFS, Keycloak, Mailpit); `infra/prod/` production stack and server scripts; Caddy and Keycloak images |
 | `docs/`      | Project overview, specifications, ADRs           |
 
 ## Running the backend
