@@ -4,7 +4,7 @@
 #
 # Stage 1 builds the admin UI. Production OIDC settings come from admin-ui/.env.production.
 # OIDC_AUTHORITY overrides the Keycloak URL, only for testing the production stack locally.
-FROM node:26.15.0-alpine3.25 AS admin-ui
+FROM node:26.15.1-alpine3.25 AS admin-ui
 WORKDIR /build
 COPY admin-ui/package.json admin-ui/package-lock.json ./
 RUN npm ci --no-audit --no-fund
