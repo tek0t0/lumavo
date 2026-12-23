@@ -3,13 +3,13 @@
 #
 # Stage 1: "kc.sh build" fixes the build-time options (database vendor, health endpoint) once,
 # so the server starts with --optimized and skips that work on every start.
-FROM quay.io/keycloak/keycloak:26.8.4-1 AS builder
+FROM quay.io/keycloak/keycloak:26.8.4-2 AS builder
 ENV KC_DB=postgres \
     KC_HEALTH_ENABLED=true
 RUN /opt/keycloak/bin/kc.sh build
 
 
-FROM quay.io/keycloak/keycloak:26.8.4-1
+FROM quay.io/keycloak/keycloak:26.8.4-2
 LABEL org.opencontainers.image.source="https://github.com/tek0t0/lumavo" \
       org.opencontainers.image.description="Lumavo Keycloak (optimized build with the signage realm)"
 
