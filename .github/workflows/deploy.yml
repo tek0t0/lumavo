@@ -29,21 +29,29 @@ jobs:
     name: Build and push images
     if: github.event_name == 'push' || inputs.sha == ''
     runs-on: ubuntu-latest
+    # A hung step fails here instead of blocking the deploy queue for GitHub's default of 6 hours.
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write   # push to ghcr.io with the workflow's own token
     strategy:
       matrix:
         include:
+          # cache: keep layers in GitHub's Actions cache. Worth it where a build step downloads a lot
+          # (Maven, npm). Not for Keycloak: its build takes ~15 s, but uploading its ~750 MB of base
+          # layers to the cache took 25 minutes.
           - image: lumavo-api
             context: api
             file: api/Dockerfile
+            cache: true
           - image: lumavo-web
             context: .
             file: infra/caddy/Dockerfile
+            cache: true
           - image: lumavo-keycloak
             context: infra/keycloak
             file: infra/keycloak/Dockerfile
+            cache: false
     steps:
       - uses: actions/checkout@v7
 
@@ -65,8 +73,8 @@ jobs:
           tags: |
             ghcr.io/tek0t0/${{ matrix.image }}:${{ github.sha }}
             ghcr.io/tek0t0/${{ matrix.image }}:main
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          cache-from: ${{ matrix.cache && format('type=gha,scope={0}', matrix.image) || '' }}
+          cache-to: ${{ matrix.cache && format('type=gha,mode=max,scope={0}', matrix.image) || '' }}
 
   deploy:
     name: Deploy to demo
@@ -74,6 +82,7 @@ jobs:
     # Also runs when "images" was skipped (rollback), never when it failed.
     if: ${{ !cancelled() && (needs.images.result == 'success' || needs.images.result == 'skipped') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Secrets live in this environment; its deployment rule allows only main.
     environment:
       name: demo
